@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farming Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-body: #f5f7f2;
+            --bg-sidebar: #272a27;
+            --bg-card: #ffffff;
+            --primary: #d4f09d;
+            --primary-dark: #438f43;
+            --text-main: #3b3d3b;
+            --text-light: #f5f5f5;
+            --text-muted: #a0a2a0;
+            --radius-card: 20px;
+            --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-main);
+        }
+
+        body {
+            background-color: var(--bg-body);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+            padding: 15px;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-body);
+            border-radius: 24px;
+            overflow: hidden;
+            border: 8px solid #ffffff;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 240px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            padding: 40px 20px;
+            border-radius: 20px 0 0 20px;
+            transition: all 0.3s ease;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 120px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo span {
+            color: var(--primary);
+            font-weight: 400;
+        }
+
+        .nav-item {
+            padding: 14px 20px;
+            border-radius: 30px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            color: #aaaaaa;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .nav-item.active {
+            background-color: var(--primary);
+            color: var(--bg-sidebar);
+        }
+
+        .nav-item:hover:not(.active) {
+            color: white;
+        }
+
+        .logout-btn {
+            margin-top: auto;
+            color: #888;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 14px 20px;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 40px;
+            background: white;
+            border-radius: 0 20px 20px 0;
+            overflow-y: auto;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            display: flex;
+            justify-content: flex-end;
+            /* Align region selector to the right since search is gone */
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .profile {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #ddd;
+            background-image: url('https://i.pravatar.cc/100');
+            background-size: cover;
+        }
+
+        /* Grid */
+        .grid-container {
+            display: grid;
+            grid-template-columns: 1.8fr 1fr;
+            grid-gap: 30px;
+            height: 100%;
+        }
+
+        .col-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-main);
+            margin-bottom: 15px;
+        }
+
+        /* Summary Cards */
+        .summary-row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .summary-card {
+            flex: 1;
+            background: #f6fafe;
+            padding: 24px;
+            border-radius: var(--radius-card);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .summary-card:nth-child(2) {
+            background: #f5fcf0;
+        }
+
+        .summary-card:nth-child(3) {
+            background: #fdfcf8;
+        }
+
+        .summary-info {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .summary-title {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .summary-value {
+            font-size: 30px;
+            font-weight: 700;
+            display: flex;
+            align-items: baseline;
+        }
+
+        .summary-value span {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-left: 6px;
+        }
+
+        .circle-progress {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            position: relative;
+        }
+
+        .circle-1 {
+            background: conic-gradient(#05a660 12%, #e1e9e1 0);
+            color: #05a660;
+        }
+
+        .circle-2 {
+            background: conic-gradient(#1cc12f 33%, #e1e9e1 0);
+            color: #1cc12f;
+        }
+
+        .circle-progress::before {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        .circle-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Banner Card */
+        .banner-card {
+            width: 100%;
+            height: 200px;
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .banner-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .banner-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Widgets */
+        .weather-hero {
+            background: #d6ecd6;
+            border-radius: var(--radius-card);
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .weather-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .weather-info .small {
+            font-size: 12px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .weather-info .big {
+            font-size: 32px;
+            font-weight: 600;
+        }
+
+        .cost-card {
+            background: #d9f2d9;
+            border-radius: var(--radius-card);
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .controls-card {
+            background: #ffffff;
+            border-radius: var(--radius-card);
+            padding: 15px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid #f0f0f0;
+        }
+
+        .controls-card select,
+        .controls-card input[type=file],
+        .analytics-dropdown {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            margin-bottom: 10px;
+            font-size: 12px;
+            outline: none;
+            background: #fafafa;
+            font-family: 'Poppins';
+            cursor: pointer;
+        }
+
+        .controls-card button {
+            background: var(--bg-sidebar);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        /* Views */
+        .view-section {
+            display: none;
+            height: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .view-section.active-view {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* General Analytics Card Base */
+        .analytic-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-card);
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+            border: 1px solid #f9f9f9;
+        }
+
+        /* Responsive UI Rules */
+        @media (max-width: 900px) {
+            .sidebar {
+                width: 70px;
+                padding: 40px 10px;
+            }
+
+            .logo span,
+            .nav-item {
+                font-size: 0;
+                padding: 15px;
+                text-align: center;
+            }
+
+            /* Collapse sidebar text */
+            .logout-btn {
+                font-size: 0;
+            }
+
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+
+            /* Stack horizontally */
+            .summary-row {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .chat-window {
+                width: 100vw;
+                height: 100vh;
+                bottom: 0;
+                right: 0;
+                border-radius: 0;
+                position: fixed;
+            }
+
+            .chat-widget {
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+
+
+        /* Chatbot Widget */
+        .chat-widget {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .chat-toggle {
+            width: 60px;
+            height: 60px;
+            background: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            position: relative;
+        }
+
+        .chat-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        .chat-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 450px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+        }
+
+        .chat-window.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .chat-header {
+            background: var(--primary);
+            padding: 15px 20px;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .chat-close {
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text-muted);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #fafafa;
+        }
+
+        .chat-msg {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+        }
+
+        .msg-ai {
+            background: white;
+            align-self: flex-start;
+            border: 1px solid #f0f0f0;
+            border-bottom-left-radius: 4px;
+            color: var(--text-main);
+        }
+
+        .msg-user {
+            background: var(--primary);
+            color: var(--primary-dark);
+            font-weight: 500;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input {
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #f0f0f0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 20px;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .chat-input button {
+            background: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">agri<span>cultur</span></div>
+            <div class="nav-item active" id="nav-dashboard" onclick="setTab('dashboard')">Dashboard</div>
+            <div class="nav-item" id="nav-analytics" onclick="setTab('analytics')">Analytics</div>
+            <div class="nav-item" onclick="toggleChat()">Chat Bot</div>
+            <div class="nav-item" id="nav-about" onclick="setTab('about')">About</div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <!-- Global Region Selector injected natively -->
+                <div style="display:flex; align-items:center; gap: 15px;">
+                    <select id="userLocation"
+                        onchange="updateDashMarket(); if(document.getElementById('view-analytics').classList.contains('active-view')) renderAnalytics();"
+                        style="border:1px solid #f0f0f0; background:#fcfcfc; padding:8px 15px; border-radius:20px; font-size:12px; font-family:'Poppins'; outline:none; color:#555; cursor:pointer;">
+                        <option value="Punjab">📍 Punjab</option>
+                        <option value="Maharashtra">📍 Maharashtra</option>
+                        <option value="UP">📍 Uttar Pradesh</option>
+                        <option value="MP">📍 Madhya Pradesh</option>
+                        <option value="Haryana">📍 Haryana</option>
+                        <option value="Gujarat">📍 Gujarat</option>
+                        <option value="Karnataka">📍 Karnataka</option>
+                        <option value="Tamil Nadu">📍 Tamil Nadu</option>
+                        <option value="West Bengal">📍 West Bengal</option>
+                        <option value="Kerala">📍 Kerala</option>
+                        <option value="Rajasthan">📍 Rajasthan</option>
+                        <option value="Bihar">📍 Bihar</option>
+                        <option value="Andhra Pradesh">📍 Andhra Pradesh</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- DASHBOARD VIEW -->
+            <div id="view-dashboard" class="view-section active-view">
+                <div class="grid-container">
+                    <!-- Left Area -->
+                    <div class="col-wrapper">
+
+                        <div>
+                            <div class="section-title">Summary</div>
+                            <div class="summary-row">
+                                <div class="summary-card">
+                                    <div class="summary-info">
+                                        <div class="summary-title">Moisture Status</div>
+                                        <div class="summary-value"><span id="moisture"
+                                                style="font-size: 28px; font-weight:700; color:var(--text-main); margin:0;">-</span><span>%</span>
+                                        </div>
+                                    </div>
+                                    <div class="circle-progress circle-1"><span class="circle-text">12%</span></div>
+                                </div>
+                                <div class="summary-card">
+                                    <div class="summary-info">
+                                        <div class="summary-title">Crop Humidity</div>
+                                        <div class="summary-value"><span id="humidity"
+                                                style="font-size: 28px; font-weight:700; color:var(--text-main); margin:0;">-</span><span>%</span>
+                                        </div>
+                                    </div>
+                                    <div class="circle-progress circle-2"><span class="circle-text">33%</span></div>
+                                </div>
+                                <!-- Market Value Card inside Dashboard -->
+                                <div class="summary-card">
+                                    <div class="summary-info">
+                                        <div
+                                            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+                                            <div class="summary-title" style="margin:0;">Market Value</div>
+                                            <select id="marketCropSelectDash" onchange="updateDashMarket()"
+                                                style="background:#fff; border:1px solid #f0f0f0; border-radius:4px; font-size:10px; color:#555; outline:none; padding:2px; font-family:'Poppins'; cursor:pointer;">
+                                                <option value="Wheat">Wheat</option>
+                                                <option value="Rice">Rice</option>
+                                                <option value="Maize">Maize</option>
+                                                <option value="Millets">Millets</option>
+                                                <option value="Tomato">Tomato</option>
+                                                <option value="Potato">Potato</option>
+                                                <option value="Onion">Onion</option>
+                                                <option value="Spinach">Spinach</option>
+                                                <option value="Cabbage">Cabbage</option>
+                                                <option value="Carrot">Carrot</option>
+                                                <option value="Banana">Banana</option>
+                                                <option value="Mango">Mango</option>
+                                                <option value="Apple">Apple</option>
+                                                <option value="Grapes">Grapes</option>
+                                                <option value="Papaya">Papaya</option>
+                                            </select>
+                                        </div>
+                                        <div class="summary-value" style="font-size:26px;">₹<span
+                                                id="marketPrice">0</span> <span id="marketTrend"
+                                                style="margin-left:5px; font-size:16px;">-</span></div>
+                                        <div style="font-size: 11px; margin-top: 2px; color: #aaa;">vs last week (per
+                                            kg)</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Smart Irrigation UI -->
+                        <div>
+                            <div class="analytic-box"
+                                style="display:flex; justify-content:space-between; align-items:center; background:#f6fafe; border-left:4px solid var(--primary-dark); padding:15px 20px; margin-bottom: 30px;">
+                                <div>
+                                    <div style="font-weight: 500; font-size:14px; margin-bottom: 2px;">Smart Irrigation
+                                        Pump</div>
+                                    <div id="pump"
+                                        style="font-size: 14px; font-weight: 600; color:var(--primary-dark);">Loading...
+                                    </div>
+                                </div>
+                                <div
+                                    style="background:var(--primary); padding:10px; border-radius:50%; display:flex; align-items:center; justify-content:center;">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+                                        stroke="var(--primary-dark)" stroke-width="2" stroke-linecap="round"
+                                        stroke-linejoin="round">
+                                        <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Agronomy Advice UI -->
+                        <div>
+                            <div class="analytic-box"
+                                style="background:#fcfcfc; border-left:4px solid #05a660; margin-bottom: 30px; padding: 15px 20px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+                                    <div style="font-size: 14px; font-weight: 600; color:var(--primary-dark);">
+                                        ✨ AI Agronomy Advice
+                                    </div>
+                                    <button onclick="fetchAdvice()" id="adviceBtn" style="background:var(--primary); color:var(--primary-dark); font-weight:600; border:none; padding:6px 12px; border-radius:8px; font-size:11px; cursor:pointer;">
+                                        Get Advice
+                                    </button>
+                                </div>
+                                <div id="aiAdviceContent" style="font-size: 12px; color: #555; line-height: 1.6;">
+                                    Click "Get Advice" to generate real-time AI recommendations based on your current soil moisture, temperature, and environment.
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Banner Image -->
+                        <div>
+                            <div class="section-title">Manage your farm</div>
+                            <div class="banner-card">
+                                <div class="banner-overlay"></div>
+                                <img src="C:/Users/O M E N/.gemini/antigravity/brain/58b2b09c-0c91-4fbd-8a46-045f42c637de/farm_hero_banner_1775516162237.png"
+                                    alt="Cornfield vector art">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Area -->
+                    <div class="col-wrapper">
+                        <!-- Weather -->
+                        <div>
+                            <div class="section-title">Weather forecast</div>
+                            <div class="weather-hero">
+                                <div class="weather-info">
+                                    <div class="small">Today</div>
+                                    <div class="big"><span id="wtemp">-</span>° <span
+                                            style="font-size: 14px; font-weight:400; color:#555;"> / 23°</span></div>
+                                    <div class="small" id="cond" style="margin-top:2px;">-</div>
+                                </div>
+                                <div class="weather-icon">🌤️</div>
+                            </div>
+                        </div>
+
+                        <div class="controls-card">
+                            <div class="section-title" style="margin-bottom: 8px;">Dashboard Controls</div>
+                            <div style="display:flex; gap:10px;">
+                                <select id="cropInput">
+                                    <option value="">Crop context...</option>
+                                    <option value="Wheat">Wheat</option>
+                                    <option value="Rice">Rice</option>
+                                    <option value="Maize">Maize</option>
+                                    <option value="Millets">Millets</option>
+                                    <option value="Tomato">Tomato</option>
+                                    <option value="Potato">Potato</option>
+                                    <option value="Onion">Onion</option>
+                                    <option value="Spinach">Spinach</option>
+                                    <option value="Cabbage">Cabbage</option>
+                                    <option value="Carrot">Carrot</option>
+                                    <option value="Banana">Banana</option>
+                                    <option value="Mango">Mango</option>
+                                    <option value="Apple">Apple</option>
+                                    <option value="Grapes">Grapes</option>
+                                    <option value="Papaya">Papaya</option>
+                                </select>
+                                <button onclick="setCrop()" style="width:70px;">Set</button>
+                            </div>
+                            <div style="font-size: 12px; font-weight: 500; margin-top: 15px; margin-bottom: 10px;">Detect
+                                Disease (AI)</div>
+                            <label for="file" style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 20px; border: 2px dashed #05a660; border-radius: 12px; background: #fafdff; cursor: pointer; transition: background 0.3s; margin-bottom: 10px;">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#05a660" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom: 5px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                <div style="font-size: 11px; font-weight: 500; color: var(--primary-dark);">Click to upload leaf image</div>
+                            </label>
+                            <input type="file" id="file" accept="image/*" onchange="uploadImage()" style="display: none;">
+                            <div id="diseaseResult" style="font-size: 11px; color:#555; margin-top:8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END DASHBOARD VIEW -->
+
+
+            <!-- ANALYTICS VIEW -->
+            <div id="view-analytics" class="view-section">
+                <div class="grid-container">
+                    <!-- Left Area -->
+                    <div class="col-wrapper">
+                        <!-- SECTION 1: Predictive Analysis Line Chart -->
+                        <div>
+                            <div class="section-title" style="display:flex; justify-content:space-between;">
+                                Predictive Analysis
+                                <div style="display:flex; gap:10px;">
+                                    <select id="predictiveToggle" class="analytics-dropdown"
+                                        style="padding:4px; margin:0; width:120px;" onchange="renderAnalytics()">
+                                        <option value="yield">Crop Yield</option>
+                                        <option value="price">Market Price</option>
+                                    </select>
+                                    <select id="predictiveCrop" class="analytics-dropdown"
+                                        style="padding:4px; margin:0; width:100px;" onchange="renderAnalytics()">
+                                        <option value="Wheat">Wheat</option>
+                                        <option value="Rice">Rice</option>
+                                        <option value="Maize">Maize</option>
+                                        <option value="Millets">Millets</option>
+                                        <option value="Tomato">Tomato</option>
+                                        <option value="Potato">Potato</option>
+                                        <option value="Onion">Onion</option>
+                                        <option value="Spinach">Spinach</option>
+                                        <option value="Cabbage">Cabbage</option>
+                                        <option value="Carrot">Carrot</option>
+                                        <option value="Banana">Banana</option>
+                                        <option value="Mango">Mango</option>
+                                        <option value="Apple">Apple</option>
+                                        <option value="Grapes">Grapes</option>
+                                        <option value="Papaya">Papaya</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="analytic-box" style="height: 300px; padding:20px;">
+                                <canvas id="predictiveChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- SECTION 2: Crop Performance Comparison Bar Chart -->
+                        <div>
+                            <div class="section-title">Crop Performance Comparison</div>
+                            <div class="analytic-box" style="height: 250px;">
+                                <canvas id="comparisonChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Area -->
+                    <div class="col-wrapper">
+                        <!-- SECTION 3: Trend Insights Card -->
+                        <div>
+                            <div class="section-title">Insights</div>
+                            <div class="analytic-box" style="background:#fcfdfb;">
+                                <div
+                                    style="font-size: 16px; font-weight: 600; color:var(--primary-dark); margin-bottom:15px;">
+                                    Smart Analytics</div>
+                                <ul style="font-size: 13px; color:#555; padding-left:20px; line-height: 2; margin:0;"
+                                    id="insightBullets">
+                                    <li>Yield expected to increase by 20%</li>
+                                    <li>Rice demand rising globally</li>
+                                    <li>Best harvest period: Next 2 weeks</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Migrate Best Time to Sell here as a secondary insight -->
+                        <div>
+                            <div class="analytic-box"
+                                style="display:flex; flex-direction:column; align-items:flex-start; position:relative;">
+                                <div
+                                    style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+                                    <div style="font-weight: 500; font-size:14px; margin:0;">Best Time to Sell</div>
+                                    <div id="sellConfidence"
+                                        style="background:var(--primary); color:var(--primary-dark); font-weight:700; font-size:12px; padding:3px 8px; border-radius:12px;">
+                                        85%</div>
+                                </div>
+                                <div id="sellSuggestion"
+                                    style="font-size: 20px; font-weight: 600; color:var(--primary-dark); margin:10px 0;">
+                                    Sell in 3–5 days</div>
+                                <ul style="font-size: 11px; color:#555; padding-left:15px; margin:0; line-height: 1.5;"
+                                    id="sellReason">
+                                    <li>Price trend increasing</li>
+                                    <li>High demand expected</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END ANALYTICS VIEW -->
+
+            <!-- ABOUT VIEW -->
+            <div id="view-about" class="view-section">
+                <div class="grid-container" style="grid-template-columns: 1fr;">
+                    <div class="col-wrapper">
+                        <div>
+                            <div class="section-title">About the Developers</div>
+                            <div class="analytic-box" style="display:flex; flex-direction:column; gap:15px; padding: 30px;">
+                                <div style="font-size: 15px; color: var(--text-main); line-height: 1.6;">
+                                    This Smart Farming Dashboard was created to empower farmers by integrating AI-driven insights and modern web technologies into daily agricultural workflows.
+                                </div>
+                                <div style="display:flex; gap: 40px; margin-top: 10px; padding-top: 20px; border-top: 1px solid #f0f0f0;">
+                                    <div>
+                                        <div style="font-size: 12px; font-weight: 600; color: #aaa; margin-bottom: 5px;">DEVELOPERS</div>
+                                        <div style="font-size: 16px; font-weight: 600; color: var(--primary-dark);">Allen, Alsabith, Harsh</div>
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 12px; font-weight: 600; color: #aaa; margin-bottom: 5px;">CONTACT</div>
+                                        <div style="font-size: 14px; font-weight: 500; color: var(--text-main);">humlogcec@gmail.com</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END ABOUT VIEW -->
+
+        </div>
+    </div>
+
+    <!-- Chatbot HTML -->
+    <div class="chat-widget">
+        <div class="chat-window" id="chatWindow">
+            <div class="chat-header">
+                <div style="line-height:1.2;">
+                    <div style="font-size:15px;">AI Farm Assistant</div>
+                    <div
+                        style="font-size:11px; font-weight:500; color:var(--text-muted); display:flex; align-items:center; gap:5px; margin-top:2px;">
+                        <span
+                            style="display:inline-block; width:6px; height:6px; background:#05a660; border-radius:50%;"></span>
+                        Online
+                    </div>
+                </div>
+                <span class="chat-close" onclick="toggleChat()">✖</span>
+            </div>
+            <div class="chat-messages" id="chatHistory">
+                <div class="chat-msg msg-ai">Hello! I'm your AI Agronomist. Ask me anything about your farm or crops.
+                </div>
+            </div>
+            <div class="chat-input">
+                <input type="text" id="chatInputField" placeholder="Type a message..."
+                    onkeypress="if(event.key === 'Enter') sendChatMessage()">
+                <button onclick="sendChatMessage()">Send</button>
+            </div>
+        </div>
+        <div class="chat-toggle" onclick="toggleChat()">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--primary-dark)" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+        </div>
+    </div>
+
+    <script>
+        const BASE = "http://127.0.0.1:8000";
+
+        // --- Routing System ---
+        function setTab(tabName) {
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById('nav-' + tabName).classList.add('active');
+
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+            document.getElementById('view-' + tabName).classList.add('active-view');
+
+            if (tabName === 'analytics' && !predictiveChartInstance) {
+                renderAnalytics();
+            }
+        }
+
+        // --- Market Data (Dashboard Card) ---
+        const locScales = { "Punjab": 1.05, "Maharashtra": 0.98, "UP": 1.0, "MP": 0.95, "Haryana": 1.04, "Gujarat": 1.0, "Karnataka": 0.96, "Tamil Nadu": 0.95, "West Bengal": 1.02, "Kerala": 1.08, "Rajasthan": 0.97, "Bihar": 0.94, "Andhra Pradesh": 0.99 };
+
+        const marketData = {
+            "Wheat": { current: 22.5, trend: "up" },
+            "Rice": { current: 31.0, trend: "down" },
+            "Maize": { current: 19.5, trend: "peak" },
+            "Millets": { current: 25.0, trend: "up" },
+            "Tomato": { current: 40.0, trend: "up" },
+            "Potato": { current: 20.0, trend: "down" },
+            "Onion": { current: 35.0, trend: "peak" },
+            "Spinach": { current: 15.0, trend: "down" },
+            "Cabbage": { current: 18.0, trend: "up" },
+            "Carrot": { current: 30.0, trend: "up" },
+            "Banana": { current: 45.0, trend: "down" },
+            "Mango": { current: 60.0, trend: "peak" },
+            "Apple": { current: 120.0, trend: "up" },
+            "Grapes": { current: 80.0, trend: "down" },
+            "Papaya": { current: 40.0, trend: "up" }
+        };
+        function updateDashMarket() {
+            const crop = document.getElementById("marketCropSelectDash").value;
+            const loc = document.getElementById("userLocation") ? document.getElementById("userLocation").value : "Punjab";
+            const scale = locScales[loc] || 1.0;
+
+            const dat = marketData[crop];
+            const scaledPrice = (dat.current * scale).toFixed(1);
+
+            document.getElementById("marketPrice").innerText = scaledPrice;
+            const trendEl = document.getElementById("marketTrend");
+            if (dat.trend === "up" || dat.trend === "peak") {
+                trendEl.innerText = "↑";
+                trendEl.style.color = "#05a660";
+            } else {
+                trendEl.innerText = "↓";
+                trendEl.style.color = "#d63031";
+            }
+            updateAnalyticsInsights(crop);
+        }
+
+        // --- Analytics Charts ---
+        let predictiveChartInstance = null;
+        let comparisonChartInstance = null;
+
+        const mockAnalyticsData = {
+            "Wheat": { yield: { actual: [40, 45, 50, 48, 55], predicted: [42, 48, 55, 60, 68] }, price: { actual: [21.0, 21.5, 22.0, 22.5, 22.5], predicted: [22.0, 22.5, 23.0, 24.0, 25.0] }, insights: "<li>Yield expected to increase by 24%</li><li>Supply is currently constrained</li><li>Best harvest period: Next 1 week</li>" },
+            "Rice": { yield: { actual: [70, 75, 74, 80, 85], predicted: [75, 80, 83, 88, 92] }, price: { actual: [32.0, 31.5, 31.0, 30.5, 30.0], predicted: [31.5, 30.5, 29.0, 28.0, 27.5] }, insights: "<li>Yield stable alongside steady rainfall</li><li>Rice market price heavily saturated</li><li>Hold harvest to prevent loss</li>" },
+            "Maize": { yield: { actual: [30, 35, 33, 40, 42], predicted: [35, 38, 42, 48, 55] }, price: { actual: [18.0, 18.5, 19.0, 19.5, 19.5], predicted: [18.5, 19.0, 19.5, 20.5, 21.0] }, insights: "<li>Perfect conditions mapping 30% yield boost</li><li>High probability of peak pricing</li><li>Best harvest period: Immediately</li>" },
+            "Millets": { yield: { actual: [20, 22, 21, 25, 28], predicted: [22, 24, 25, 28, 30] }, price: { actual: [24.0, 24.5, 25.0, 25.0, 25.5], predicted: [25.0, 25.5, 26.0, 26.5, 27.0] }, insights: "<li>Drought tolerant crop thriving</li><li>Steady market demand</li><li>Harvest window: flexible</li>" },
+            "Tomato": { yield: { actual: [50, 45, 55, 60, 65], predicted: [55, 50, 60, 65, 70] }, price: { actual: [30.0, 35.0, 40.0, 38.0, 42.0], predicted: [35.0, 40.0, 45.0, 42.0, 48.0] }, insights: "<li>Price volatility high</li><li>Monitor moisture closely</li><li>Harvest immediately to avoid rot</li>" },
+            "Potato": { yield: { actual: [80, 85, 90, 88, 95], predicted: [85, 90, 95, 92, 100] }, price: { actual: [18.0, 19.0, 20.0, 21.0, 20.5], predicted: [19.0, 20.0, 21.0, 22.0, 21.5] }, insights: "<li>Stable yield projections</li><li>Cold storage impact pricing</li><li>Harvest in 2-3 weeks</li>" },
+            "Onion": { yield: { actual: [30, 32, 28, 35, 38], predicted: [32, 35, 30, 38, 42] }, price: { actual: [35.0, 40.0, 45.0, 50.0, 48.0], predicted: [40.0, 45.0, 50.0, 55.0, 52.0] }, insights: "<li>Export demand pushing prices higher</li><li>Favorable weather for bulb growth</li><li>Optimal harvest timing crucial</li>" },
+            "Spinach": { yield: { actual: [15, 18, 16, 20, 22], predicted: [18, 20, 18, 22, 25] }, price: { actual: [12.0, 14.0, 15.0, 13.0, 16.0], predicted: [14.0, 15.0, 16.0, 15.0, 18.0] }, insights: "<li>Fast-growing cycle</li><li>Local market demand high</li><li>Harvest early morning</li>" },
+            "Cabbage": { yield: { actual: [40, 42, 45, 48, 50], predicted: [42, 45, 48, 50, 55] }, price: { actual: [15.0, 16.0, 18.0, 17.0, 19.0], predicted: [16.0, 18.0, 19.0, 18.0, 20.0] }, insights: "<li>Pest control managing well</li><li>Stable volume output</li><li>Harvest when heads are firm</li>" },
+            "Carrot": { yield: { actual: [35, 38, 40, 42, 45], predicted: [38, 40, 42, 45, 48] }, price: { actual: [25.0, 28.0, 30.0, 29.0, 32.0], predicted: [28.0, 30.0, 32.0, 31.0, 35.0] }, insights: "<li>Good root development</li><li>Consistent demand</li><li>Harvest before ground freezes</li>" },
+            "Banana": { yield: { actual: [100, 105, 110, 115, 120], predicted: [105, 110, 115, 120, 125] }, price: { actual: [40.0, 42.0, 45.0, 44.0, 48.0], predicted: [42.0, 45.0, 48.0, 46.0, 50.0] }, insights: "<li>High volume crop</li><li>Transport logistics critical</li><li>Harvest when green but mature</li>" },
+            "Mango": { yield: { actual: [20, 22, 25, 28, 30], predicted: [22, 25, 28, 30, 35] }, price: { actual: [50.0, 55.0, 60.0, 65.0, 70.0], predicted: [55.0, 60.0, 65.0, 70.0, 75.0] }, insights: "<li>Peak season approaching</li><li>Premium pricing for quality</li><li>Monitor for fruit fly</li>" },
+            "Apple": { yield: { actual: [60, 65, 70, 75, 80], predicted: [65, 70, 75, 80, 85] }, price: { actual: [100.0, 110.0, 120.0, 115.0, 125.0], predicted: [110.0, 120.0, 125.0, 120.0, 130.0] }, insights: "<li>Cold storage availability key</li><li>High value crop</li><li>Harvest based on starch index</li>" },
+            "Grapes": { yield: { actual: [25, 28, 30, 32, 35], predicted: [28, 30, 32, 35, 38] }, price: { actual: [70.0, 75.0, 80.0, 85.0, 90.0], predicted: [75.0, 80.0, 85.0, 90.0, 95.0] }, insights: "<li>Sugar content optimal</li><li>Weather risks low</li><li>Harvesting window is open</li>" },
+            "Papaya": { yield: { actual: [40, 42, 45, 48, 50], predicted: [42, 45, 48, 50, 55] }, price: { actual: [35.0, 38.0, 40.0, 42.0, 45.0], predicted: [38.0, 40.0, 42.0, 45.0, 48.0] }, insights: "<li>Continuous harvest crop</li><li>Local demand steady</li><li>Harvest when 25% yellow</li>" }
+        };
+
+        function renderAnalytics() {
+            // Section 1: Predictive Line Chart
+            const toggle = document.getElementById("predictiveToggle").value; // 'yield' or 'price'
+            const crop = document.getElementById("predictiveCrop").value;
+            const dataSet = mockAnalyticsData[crop][toggle];
+
+            const loc = document.getElementById("userLocation") ? document.getElementById("userLocation").value : "Punjab";
+            const scale = locScales[loc] || 1.0;
+
+            let actData = dataSet.actual;
+            let predData = dataSet.predicted;
+
+            // Scale location values only if user is toggled to analyze Price
+            if (toggle === "price") {
+                actData = dataSet.actual.map(v => (v * scale).toFixed(1));
+                predData = dataSet.predicted.map(v => (v * scale).toFixed(1));
+            }
+
+            const ctx1 = document.getElementById("predictiveChart").getContext("2d");
+            if (predictiveChartInstance) predictiveChartInstance.destroy();
+
+            predictiveChartInstance = new Chart(ctx1, {
+                type: 'line',
+                data: {
+                    labels: ['January', 'February', 'March', 'April', 'May'],
+                    datasets: [
+                        {
+                            label: 'Actual',
+                            data: actData,
+                            borderColor: '#a0a2a0',
+                            borderDash: [5, 5],
+                            backgroundColor: 'transparent',
+                            tension: 0.4,
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Predicted',
+                            data: predData,
+                            borderColor: '#05a660',
+                            backgroundColor: 'rgba(5, 166, 96, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'top', labels: { usePointStyle: true, font: { family: 'Poppins', size: 12 } } } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { grid: { color: '#f0f0f0' }, border: { dash: [4, 4] } }
+                    }
+                }
+            });
+
+            // Section 2: Crop Comparison Bar Chart (Static initialization)
+            if (!comparisonChartInstance) {
+                const ctx2 = document.getElementById("comparisonChart").getContext("2d");
+                comparisonChartInstance = new Chart(ctx2, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Wheat', 'Rice', 'Maize'],
+                        datasets: [{
+                            label: 'Total Output Volume (Tons)',
+                            data: [780, 1150, 420],
+                            backgroundColor: ['#0056b3', '#05a660', '#f39c12'],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { grid: { display: false } },
+                            y: { grid: { color: '#f0f0f0' } }
+                        }
+                    }
+                });
+            }
+
+            // Section 3: Smart Insights update
+            document.getElementById("insightBullets").innerHTML = mockAnalyticsData[crop].insights;
+            updateAnalyticsInsights(crop);
+        }
+
+        function updateAnalyticsInsights(crop) {
+            // Re-use logic for Best Time to Sell
+            const trend = marketData[crop].trend;
+            let suggestion = "Hold"; let color = "#0056b3"; let conf = "85%";
+            if (trend === "up") { suggestion = "Hold (Climbing)"; conf = "82%"; color = "#0056b3"; }
+            else if (trend === "peak") { suggestion = "Sell Now"; conf = "95%"; color = "#05a660"; }
+            else { suggestion = "Sell Soon"; conf = "78%"; color = "#d35400"; }
+
+            document.getElementById("sellSuggestion").innerText = suggestion;
+            document.getElementById("sellSuggestion").style.color = color;
+            document.getElementById("sellConfidence").innerText = conf;
+        }
+
+        // --- Backend API Functions ---
+        async function fetchCrop() {
+            try {
+                const res = await fetch(BASE + "/crop");
+                const data = await res.json();
+            } catch (err) { }
+        }
+
+        async function setCrop() {
+            const cropName = document.getElementById("cropInput").value;
+            if (!cropName) return;
+            try {
+                await fetch(BASE + "/crop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ crop: cropName }) });
+                fetchCrop();
+            } catch (err) { }
+        }
+
+        async function fetchSensor() {
+            try {
+                const res = await fetch(BASE + "/sensor");
+                const data = await res.json();
+                document.getElementById("moisture").innerText = data.moisture;
+                document.getElementById("humidity").innerText = data.humidity;
+
+                let mCircle = document.querySelector(".circle-1");
+                mCircle.style.background = `conic-gradient(#05a660 ${data.moisture}%, #e1e9e1 0)`;
+                mCircle.querySelector('.circle-text').innerText = data.moisture + "%";
+
+                let pCircle = document.querySelector(".circle-2");
+                pCircle.style.background = `conic-gradient(#1cc12f ${data.humidity}%, #e1e9e1 0)`;
+                pCircle.querySelector('.circle-text').innerText = data.humidity + "%";
+
+                if (document.getElementById("pump")) {
+                    let statusRaw = data.pump_status;
+                    document.getElementById("pump").innerText = statusRaw;
+                    if (statusRaw.includes("ON")) {
+                        document.getElementById("pump").style.color = "#d35400"; // Orange alert when running
+                    } else if (statusRaw.includes("OFF")) {
+                        document.getElementById("pump").style.color = "#a0a2a0"; // Grey inactive
+                    } else {
+                        document.getElementById("pump").style.color = "var(--primary-dark)"; // Green optimal
+                    }
+                }
+            } catch (err) { }
+        }
+
+        async function fetchWeather() {
+            try {
+                const res = await fetch(BASE + "/weather");
+                const data = await res.json();
+                document.getElementById("wtemp").innerText = data.temperature;
+                document.getElementById("cond").innerText = data.condition;
+            } catch (err) { }
+        }
+
+        async function fetchAdvice() {
+            const btn = document.getElementById("adviceBtn");
+            const content = document.getElementById("aiAdviceContent");
+            if (btn) btn.innerText = "Analyzing...";
+            content.innerHTML = "<i>Analyzing sensor data and crop context...</i>";
+            try {
+                const res = await fetch(BASE + "/recommend");
+                const data = await res.json();
+                
+                content.innerHTML = data.ai_advice.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+            } catch (err) {
+                content.innerHTML = `<span style="color:#d63031;">Failed to fetch advice. Please try again later.</span>`;
+            }
+            if (btn) btn.innerText = "Refresh";
+        }
+
+        async function uploadImage() {
+            const file = document.getElementById("file").files[0];
+            if (!file) return;
+            document.getElementById("diseaseResult").innerText = "⏳ Scanning...";
+            const formData = new FormData();
+            formData.append("file", file);
+            try {
+                const res = await fetch(BASE + "/diseases", { method: "POST", body: formData });
+                const data = await res.json();
+                if (data.label) {
+                    document.getElementById("diseaseResult").innerHTML = `<b>${data.label}</b> - ${data.treatment}`;
+                } else if (data.error) {
+                    document.getElementById("diseaseResult").innerHTML = `<span style="color:#d63031;">Error: ${data.error}</span>`;
+                } else {
+                    document.getElementById("diseaseResult").innerHTML = `<span style="color:#d63031;">Failed to detect. Try again.</span>`;
+                }
+            } catch (err) {
+                document.getElementById("diseaseResult").innerHTML = `<span style="color:#d63031;">Server error: ${err.message}</span>`;
+            }
+        }
+
+        setInterval(() => {
+            fetchSensor();
+            fetchWeather();
+        }, 5000);
+
+        fetchSensor();
+        fetchWeather();
+        fetchCrop();
+        updateDashMarket();
+
+        // --- Chatbot Logic ---
+        function toggleChat() {
+            document.getElementById("chatWindow").classList.toggle("open");
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById("chatInputField");
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            // Add user msg
+            const history = document.getElementById("chatHistory");
+            history.insertAdjacentHTML("beforeend", `<div class="chat-msg msg-user">${msg}</div>`);
+            input.value = "";
+            history.scrollTop = history.scrollHeight;
+
+            // Typing indicator
+            const typingId = "typing-" + Date.now();
+            history.insertAdjacentHTML("beforeend", `<div class="chat-msg msg-ai" id="${typingId}">typing...</div>`);
+            history.scrollTop = history.scrollHeight;
+
+            try {
+                const res = await fetch(BASE + "/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query: msg })
+                });
+                const data = await res.json();
+
+                // Render markdown/bold locally if returned
+                const formattedReply = data.reply.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+                document.getElementById(typingId).innerHTML = formattedReply;
+            } catch (e) {
+                document.getElementById(typingId).innerText = "Connection error. Please ensure backend is running.";
+            }
+            history.scrollTop = history.scrollHeight;
+        }
+    </script>
+</body>
+
+</html>
