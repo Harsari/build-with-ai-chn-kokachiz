@@ -35,7 +35,7 @@ A modern, AI-powered Smart Farming Dashboard designed to empower farmers with re
 
 1. **Clone the repository:**
    ```bash
-   git clone <your-repo-link>
+   git clone https://github.com/Harsari/build-with-ai-chn-kokachiz.git
    cd smart-farming-backend
    ```
 
